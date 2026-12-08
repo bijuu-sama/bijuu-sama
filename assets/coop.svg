@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="138" viewBox="0 0 960 138" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">
+<style>
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.f{opacity:0;animation:in .6s ease-out forwards}
+@keyframes up{from{opacity:0}to{opacity:1}}
+.u{opacity:0;animation:up .8s ease-out forwards}
+@keyframes breathe{0%,100%{opacity:.88}50%{opacity:1}}
+.breathe{animation:breathe 6s ease-in-out infinite}
+@keyframes blink{50%{opacity:0}}
+.cur{animation:blink 1.2s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){.f,.u{opacity:1;animation:none}.breathe,.cur{animation:none}}
+</style>
+<defs>
+<filter id="bloom" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur in="SourceGraphic" stdDeviation="3" result="wide"/><feGaussianBlur in="SourceGraphic" stdDeviation=".8" result="near"/><feMerge><feMergeNode in="wide"/><feMergeNode in="near"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="glow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="warm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3ede2"/><stop offset=".6" stop-color="#f6d38c"/><stop offset="1" stop-color="#f2b56b"/></linearGradient>
+<linearGradient id="fadeL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2b56b" stop-opacity=".5"/><stop offset="1" stop-color="#f2b56b" stop-opacity="0"/></linearGradient>
+</defs>
+<rect x=".5" y=".5" width="959" height="137" rx="14" fill="#060608" stroke="#1f1c1b"/><g class="f" style="animation-delay:0.15s"><text x="24" y="36" font-size="12" fill="#86d4d2" xml:space="preserve">✦</text><text x="42" y="37" font-size="19" fill="#f3ede2" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-style="italic" xml:space="preserve">CalmSpace</text><text x="24" y="62" font-size="11.5" fill="#c9c0b2" xml:space="preserve">Web portal for mental-health support and</text><text x="24" y="78" font-size="11.5" fill="#c9c0b2" xml:space="preserve">accessibility.</text><text x="24" y="104" font-size="11" fill="#86d4d2" xml:space="preserve">Laravel · Blade</text><text x="24" y="122" font-size="10" fill="#8b8377" xml:space="preserve">asbulkhalid/calmspace</text></g><line x1="320" y1="22" x2="320" y2="116" stroke="#1f1c1b"/><g class="f" style="animation-delay:0.30s"><text x="344" y="36" font-size="12" fill="#ec9fa8" xml:space="preserve">✦</text><text x="362" y="37" font-size="19" fill="#f3ede2" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-style="italic" xml:space="preserve">SAMS</text><text x="344" y="62" font-size="11.5" fill="#c9c0b2" xml:space="preserve">Student Academic Management System.</text><text x="344" y="104" font-size="11" fill="#ec9fa8" xml:space="preserve">Flutter · Dart</text><text x="344" y="122" font-size="10" fill="#8b8377" xml:space="preserve">cb23037-bot/SAMS · 13 commits</text></g><line x1="640" y1="22" x2="640" y2="116" stroke="#1f1c1b"/><g class="f" style="animation-delay:0.45s"><text x="664" y="36" font-size="12" fill="#f2b56b" xml:space="preserve">✦</text><text x="682" y="37" font-size="19" fill="#f3ede2" font-family="'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif" font-style="italic" xml:space="preserve">MY News Sentiment</text><text x="664" y="62" font-size="11.5" fill="#c9c0b2" xml:space="preserve">Sentiment analysis of Malaysian news.</text><text x="664" y="104" font-size="11" fill="#f2b56b" xml:space="preserve">JavaScript · Python</text><text x="664" y="122" font-size="10" fill="#8b8377" xml:space="preserve">ZafranYusof/malaysia-news-sentiment</text></g>
+</svg>
