@@ -133,9 +133,9 @@ A PDF ebook reader for the books in a Google Drive folder.
 
 <div align="center">
 
-<!-- count_private=true includes commits to private repos in the totals -->
-<img height="165" src="https://github-readme-stats.vercel.app/api?username=bijuu-sama&count_private=true&show_icons=true&hide_border=true&theme=transparent" alt="GitHub stats" />
-<img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=bijuu-sama&layout=compact&hide_border=true&theme=transparent" alt="Top languages" />
+<!-- streak counts private contributions once "Include private contributions" is on in profile settings -->
+<img height="165" src="https://streak-stats.demolab.com?user=bijuu-sama&hide_border=true&background=00000000" alt="Contribution streak" />
+<img height="165" src="https://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=bijuu-sama&theme=github_dark" alt="Most committed languages" />
 
 </div>
 
