@@ -50,7 +50,15 @@ so the work is real even though the code is not public. **Ask me for a live demo
 </p>
 
 <p align="center">
-  <img src="assets/stats.svg" width="100%" alt="Languages weighted by my commits, and a commit heatmap for the last 12 months including private repos." />
+  <img src="assets/stats.svg" width="100%" alt="Top languages weighted by my commits, and the technologies I work with: PHP, Laravel, JavaScript, TypeScript, React, Next.js, Node.js, Tailwind CSS, Flutter, Dart, MySQL, GitHub." />
+</p>
+
+<p align="center">
+  <img src="assets/activity.svg" width="100%" alt="Commit graph for the last 12 months, private repos included, with current and longest streaks and best day." />
+</p>
+
+<p align="center">
+  <img src="assets/insights.svg" width="100%" alt="Insights and habits: when I commit by time of day, peak weekday, peak month and core language." />
 </p>
 
 <p align="center">

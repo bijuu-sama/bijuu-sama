@@ -322,35 +322,118 @@ function coop() {
 }
 
 // ── stats: languages + heatmap ─────────────────────────────────────────────
-function stats() {
-  const W = 960; const H = 220;
-  let body = `<rect x=".5" y=".5" width="455" height="${H - 1}" rx="14" fill="${C.bg}" stroke="${C.line}"/>
-<rect x="474.5" y=".5" width="485" height="${H - 1}" rx="14" fill="${C.bg}" stroke="${C.line}"/>
-${serif(22, 38, 'Languages', 20, C.text)}
-${T(434, 36, 'weighted by my commits', { size: 10, fill: C.dim, anchor: 'end' })}`;
-  langs.forEach((l, i) => {
-    const y = 74 + i * 24; const cells = 24; const on = Math.max(1, Math.round((l.pct / 100) * cells)); const color = LANG_COLOR[l.name] ?? C.amber;
-    body += t(22, y, `${span(l.name.padEnd(12), C.text)}${span('━'.repeat(on), color)}${span('━'.repeat(cells - on), C.faint)}${span(` ${l.pct.toFixed(1).padStart(5)}%`, C.dim)}`, { size: 12, cls: 'f', delay: 0.1 + i * 0.1 });
-  });
+const ICONS = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'icons.json'), 'utf8'));
+// Tools I actually ship with (simple-icons slug, label, brand colour).
+const SKILLS = [
+  ['php', 'PHP', '#8c9ade'], ['laravel', 'Laravel', '#ff4b3f'], ['javascript', 'JavaScript', '#f7df1e'], ['typescript', 'TypeScript', '#4f8fe0'],
+  ['react', 'React', '#61dafb'], ['nextdotjs', 'Next.js', C.text], ['nodedotjs', 'Node.js', '#6cc24a'], ['tailwindcss', 'Tailwind CSS', '#38bdf8'],
+  ['flutter', 'Flutter', '#54c5f8'], ['dart', 'Dart', '#2cb7f6'], ['mysql', 'MySQL', '#5d9fd3'], ['github', 'GitHub', C.text],
+];
+const label = (x, y, s, anchor) => T(x, y, `[ ${s} ]`, { size: 11, fill: C.dim, ls: 3, anchor });
 
-  const x0 = 496; const cw = 11 * CW; const gy = 84;
-  body += `${serif(x0, 38, 'Activity', 20, C.text)}
-${T(W - 22, 36, 'last 12 months · private repos included', { size: 10, fill: C.dim, anchor: 'end' })}`;
+function stats() {
+  const W = 960; const H = 176; const lw = 560;
+  let body = `<rect x=".5" y=".5" width="${lw - 1}" height="${H - 1}" rx="14" fill="${C.bg}" stroke="${C.line}"/>
+<rect x="${lw + 16.5}" y=".5" width="${W - lw - 17}" height="${H - 1}" rx="14" fill="${C.bg}" stroke="${C.line}"/>
+${label(26, 36, 'TOP LANGUAGES')}`;
+  const bx = 26; const bw = lw - 52; let x = bx;
+  langs.forEach((l, i) => {
+    const w = (l.pct / 100) * bw; const color = LANG_COLOR[l.name] ?? C.amber;
+    body += `<rect x="${x.toFixed(1)}" y="54" width="${Math.max(1, w - 2).toFixed(1)}" height="10" rx="2" fill="${color}" class="f" style="animation-delay:${(0.1 + i * 0.1).toFixed(2)}s"/>`;
+    const lx = bx + (i % 2) * (bw / 2); const ly = 96 + Math.floor(i / 2) * 26;
+    body += `<circle cx="${lx + 5}" cy="${ly - 4}" r="5" fill="${color}"/>${t(lx + 18, ly, `${span(l.name, C.text)}${span(` ${l.pct.toFixed(1)}%`, C.dim)}`, { size: 13 })}`;
+    x += w;
+  });
+  body += T(lw - 26, H - 16, 'weighted by my commits · markup excluded', { size: 9.5, fill: C.faint, anchor: 'end' });
+
+  const rx = lw + 16; const rw = W - rx; const tile = 40; const gap = 10; const perRow = 6;
+  body += label(rx + rw / 2, 36, 'TECHNOLOGIES & SKILLS', 'middle');
+  const gx = rx + (rw - (perRow * tile + (perRow - 1) * gap)) / 2;
+  SKILLS.forEach(([slug, name, color], i) => {
+    const x0 = gx + (i % perRow) * (tile + gap); const y0 = 56 + Math.floor(i / perRow) * (tile + gap);
+    body += `<g class="f" style="animation-delay:${(0.2 + i * 0.05).toFixed(2)}s"><title>${esc(name)}</title><rect x="${x0}" y="${y0}" width="${tile}" height="${tile}" rx="9" fill="${C.chip}" stroke="${color}" stroke-opacity=".35"/>
+<svg x="${x0 + 9}" y="${y0 + 9}" width="22" height="22" viewBox="0 0 24 24"><path d="${ICONS[slug]}" fill="${color}"/></svg></g>`;
+  });
+  return doc(W, H, body);
+}
+
+// ── telemetry: contribution graph in a terminal window ────────────────────
+const fmtDay = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const days = weeks.flat().filter(Boolean);
+let longest = 0; let run = 0;
+for (const c of days) { run = c.n ? run + 1 : 0; longest = Math.max(longest, run); }
+let current = 0;
+for (let i = days.length - 1; i >= 0; i--) { if (days[i].n) current++; else if (i === days.length - 1) continue; else break; }
+const best = days.reduce((a, c) => (c.n > a.n ? c : a), days[0]);
+
+function activity() {
+  const W = 960; const H = 330; const cell = 13; const step = 16; const gx = 74; const gy = 92;
+  let body = `<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="14" fill="${C.bg}" stroke="${C.line}"/>
+<path d="M14.5 .5h${W - 29}a14 14 0 0 1 14 14v29.5h-${W - 1}v-29.5a14 14 0 0 1 14-14z" fill="${C.panel}"/><line x1="1" y1="44.5" x2="${W - 1}" y2="44.5" stroke="${C.line}"/>
+<circle cx="26" cy="22" r="6" fill="#ec6a5e"/><circle cx="46" cy="22" r="6" fill="#f4bf4f"/><circle cx="66" cy="22" r="6" fill="#61c554"/>
+${T(W / 2, 27, `${USER}@github: ~/contributions --graph`, { size: 13, fill: C.dim, anchor: 'middle' })}`;
   let lastMonth = -1;
   weeks.forEach((col, w) => {
-    const first = col.find(Boolean); if (!first) return;
-    const m = first.day.getUTCMonth();
-    if (m !== lastMonth && w < 51) { body += T(x0 + 24 + w * cw, 64, first.day.toLocaleString('en', { month: 'short', timeZone: 'UTC' }), { size: 9, fill: C.dim }); lastMonth = m; }
+    const first = col.find(Boolean); if (!first) return; const m = first.day.getUTCMonth();
+    if (m !== lastMonth && w < 51) { body += T(gx + w * step, gy - 12, first.day.toLocaleString('en', { month: 'short', timeZone: 'UTC' }), { size: 11, fill: C.dim }); lastMonth = m; }
   });
-  const levels = [['·', C.faint], ['░', C.ember], ['▒', C.amber], ['▓', C.gold], ['█', C.text]];
-  const glyph = (n) => levels[n === 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4];
-  for (let d = 0; d < 7; d++) {
-    let row = span(['   ', 'Mon', '   ', 'Wed', '   ', 'Fri', '   '][d] + ' ', C.dim);
-    for (const col of weeks) { const c = col[d]; if (!c) { row += ' '; continue; } const [g, f] = glyph(c.n); row += span(g, f); }
-    body += t(x0, gy + d * 13, row, { size: 11, cls: 'f', delay: 0.2 + d * 0.06 });
-  }
-  body += t(x0, 194, `${span(String(yearCommits), C.amber, ' font-weight="700"')}${span(' commits in the last year', C.dim)}`, { size: 12 });
-  body += t(W - 22, 194, `${span('less ', C.dim)}${levels.map(([g, f]) => span(g, f)).join('')}${span(' more', C.dim)}`, { size: 11, anchor: 'end' });
+  ['Mon', 'Wed', 'Fri'].forEach((d, i) => { body += T(22, gy + (1 + i * 2) * step + 10, d, { size: 11, fill: C.dim }); });
+  const shades = ['#141218', '#3d241d', '#74402c', C.ember, C.amber, C.gold];
+  const level = (n) => (n === 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : n <= 10 ? 4 : 5);
+  weeks.forEach((col, w) => col.forEach((c, d) => {
+    if (!c) return;
+    body += `<rect x="${gx + w * step}" y="${gy + d * step}" width="${cell}" height="${cell}" rx="3" fill="${shades[level(c.n)]}" class="u" style="animation-delay:${(0.1 + w * 0.012).toFixed(2)}s"><title>${c.n} commit${c.n === 1 ? '' : 's'} on ${fmtDay(c.day)}</title></rect>`;
+  }));
+  const ly = gy + 7 * step + 18; let lx = W - 70 - shades.length * step;
+  body += T(lx - 8, ly + 10, 'Less', { size: 11, fill: C.dim, anchor: 'end' });
+  shades.forEach((s) => { body += `<rect x="${lx}" y="${ly}" width="${cell}" height="${cell}" rx="3" fill="${s}"/>`; lx += step; });
+  body += T(lx + 4, ly + 10, 'More', { size: 11, fill: C.dim });
+  const fy = ly + 34;
+  body += `<line x1="1" y1="${fy - 6}" x2="${W - 1}" y2="${fy - 6}" stroke="${C.line}"/>`;
+  body += t(30, fy + 24, `${span(String(yearCommits), C.teal, ' font-weight="700"')}${span(' commits in the last year · private repos included', C.body)}`, { size: 14 });
+  body += t(30, fy + 50, `${span('current streak ', C.body)}${span(`${current} day${current === 1 ? '' : 's'}`, C.amber, ' font-weight="700"')}${span('  ·  longest ', C.body)}${span(`${longest} days`, C.amber, ' font-weight="700"')}`, { size: 14 });
+  body += T(W - 30, fy + 24, `${fmtDay(days[0].day)} → ${fmtDay(days[days.length - 1].day)}`, { size: 14, fill: C.body, anchor: 'end' });
+  body += t(W - 30, fy + 50, `${span('best day ', C.body)}${span(String(best.n), C.amber, ' font-weight="700"')}${span(` on ${fmtDay(best.day)}`, C.body)}`, { size: 14, anchor: 'end' });
+  return doc(W, H, body);
+}
+
+// ── telemetry: habits, from every commit's local time ─────────────────────
+const stamps = allRepos.flatMap((r) => meta[r].dates).map((iso) => new Date(iso));
+const local = (d, o) => d.toLocaleString('en-US', { timeZone: TZ, ...o });
+const hours = stamps.map((d) => +local(d, { hour: 'numeric', hourCycle: 'h23' }));
+const pctOf = (f) => Math.round((hours.filter(f).length / hours.length) * 100);
+const slots = [
+  ['Morning', '5am–12pm', pctOf((h) => h >= 5 && h < 12)], ['Afternoon', '12–6pm', pctOf((h) => h >= 12 && h < 18)],
+  ['Evening', '6–10pm', pctOf((h) => h >= 18 && h < 22)], ['Late night', '10pm–5am', pctOf((h) => h >= 22 || h < 5)],
+];
+const tally = (key) => { const m = {}; for (const d of stamps) { const k = key(d); m[k] = (m[k] ?? 0) + 1; } return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+const byWeekday = tally((d) => local(d, { weekday: 'long' }));
+const byMonth = tally((d) => local(d, { month: 'long', year: 'numeric' }));
+const afterSix = pctOf((h) => h >= 18 || h < 5);
+
+function insights() {
+  const W = 960; const H = 214; const mid = 520;
+  let body = `<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="14" fill="${C.bg}" stroke="${C.line}" stroke-dasharray="4 3"/>
+${T(W / 2, 32, 'INSIGHTS & HABITS', { size: 12, fill: C.teal, anchor: 'middle', ls: 3, weight: 700 })}
+<line x1="26" y1="46.5" x2="${W - 26}" y2="46.5" stroke="${C.line}"/><line x1="${mid - 20}.5" y1="62" x2="${mid - 20}.5" y2="${H - 22}" stroke="${C.line}"/>
+${T(26, 72, 'KEY INSIGHTS', { size: 11, fill: C.amber, ls: 2, weight: 700 })}${T(mid, 72, 'WHEN I COMMIT', { size: 11, fill: C.amber, ls: 2, weight: 700 })}`;
+  const schedule = afterSix >= 50 ? ['Night-owl schedule', `${afterSix}% of my commits land after 6 PM`] : [`${slots.slice().sort((a, b) => b[2] - a[2])[0][0]} person`, `only ${afterSix}% of my commits land after 6 PM`];
+  const items = [
+    ['▸', ...schedule],
+    ['›', `Peak day: ${byWeekday[0][0]}`, `${byWeekday[0][1]} of ${stamps.length} commits`],
+    ['#', `Core language: ${langs[0].name}`, `${langs[0].pct.toFixed(0)}% of my commit-weighted code`],
+  ];
+  items.forEach(([mark, head, sub], i) => {
+    const y = 100 + i * 38;
+    body += t(26, y, `${span(`${mark} `, C.amber)}${span(head, C.text, ' font-weight="700"')}`, { size: 13, cls: 'f', delay: 0.2 + i * 0.15 });
+    body += T(44, y + 17, sub, { size: 11.5, fill: C.dim, cls: 'f', delay: 0.25 + i * 0.15 });
+  });
+  slots.forEach(([name, range, p], i) => {
+    const y = 100 + i * 24; const cells = 20; const on = Math.round((p / 100) * cells);
+    body += t(mid, y, `${span(name.padEnd(11), C.body)}${span('█'.repeat(on), C.teal)}${span('░'.repeat(cells - on), C.faint)}${span(` ${String(p).padStart(3)}%`, C.text)}${span(`  ${range}`, C.dim)}`, { size: 12, cls: 'f', delay: 0.3 + i * 0.1 });
+  });
+  body += t(mid, 196, `${span('peak month ', C.dim)}${span(byMonth[0][0], C.gold)}${span(`  ·  ${byMonth[0][1]} commits`, C.dim)}`, { size: 12 });
+  body += T(W - 26, 196, `${TZ.split('/')[1].replace('_', ' ')} time`, { size: 9.5, fill: C.faint, anchor: 'end' });
   return doc(W, H, body);
 }
 
@@ -376,5 +459,7 @@ write('div-coop.svg', divider('02', 'Co-op', 'team projects I contributed to', C
 write('coop.svg', coop());
 write('div-stats.svg', divider('03', 'Telemetry', `${totalCommits}+ commits · ${privateCount} private repos`, C.teal, 73));
 write('stats.svg', stats());
+write('activity.svg', activity());
+write('insights.svg', insights());
 write('end.svg', end());
-console.log({ totalCommits, yearCommits, privateCount, langs: langs.map((l) => `${l.name} ${l.pct.toFixed(1)}%`) });
+console.log({ totalCommits, yearCommits, privateCount, current, longest, best: `${best.n} ${dayKey(best.day)}`, afterSix, slots: slots.map((x) => `${x[0]} ${x[2]}%`), peakDay: byWeekday[0], peakMonth: byMonth[0], langs: langs.map((l) => `${l.name} ${l.pct.toFixed(1)}%`) });
