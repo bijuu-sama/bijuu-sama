@@ -3,7 +3,7 @@
 // (read through your local `gh` login; only the rendered numbers are published).
 // Run from anywhere:  node scripts/build.mjs
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as art from './art.mjs';
@@ -43,8 +43,8 @@ const PROJECTS = [
     stack: ['Laravel 12', 'MySQL'], role: 'full-stack developer',
   },
   {
-    repo: 'cukrudevsolutions/gredku', also: ['cukrudevsolutions/gredku-app'], file: 'gredku', kind: 'CLIENT', year: '2026', accent: 'teal',
-    name: 'GredKu', sub: 'GPA/CGPA projection platform', fig: 'aurora borealis', scene: () => art.aurora(),
+    repo: 'cukrudevsolutions/gredku', also: ['cukrudevsolutions/gredku-app'], file: 'gredku', kind: 'CLIENT', year: '2026', accent: 'teal', live: 'gredku.com', logo: 'gredku-logo.png',
+    name: 'GredKu', sub: 'GPA/CGPA projection · gredku.com', fig: 'aurora borealis', scene: () => art.aurora(),
     desc: 'Lets Malaysian public-university students calculate, record and project their GPA/CGPA on their own university\'s grading system.',
     stack: ['Laravel', 'Flutter'], role: 'developer · web + mobile',
   },
@@ -214,7 +214,8 @@ function artBlock(scene, { x, y, cols, rows, size, delay = 0.1 }) {
 // ── hero ───────────────────────────────────────────────────────────────────
 function hero() {
   const W = 960; const H = 480;
-  const sky = artBlock(art.bloom({ cx: 1.0, cy: 0.02, scale: 1.12, stars: 0.003 }), { x: 5, y: 6, cols: 264, rows: 66, size: 6, delay: 0.05 });
+  const portrait = art.readPPM(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'portrait.ppm')));
+  const sky = artBlock(art.photo(portrait, { cx: 1.0, floor: 0.15, gamma: 1.1 }), { x: 5, y: 6, cols: 264, rows: 66, size: 6, delay: 0.05 });
   const banner = [
     '██████╗  █████╗  █████╗ ███╗   ██╗',
     '██╔══██╗██╔══██╗██╔══██╗████╗  ██║',
@@ -246,7 +247,7 @@ function hero() {
   });
   let cx = 44;
   [['FULL-STACK', C.amber], ['SIMPLE GAMES', C.rose], ['UI · MOTION', C.teal]].forEach(([label, color]) => { const c = chip(cx, 412, label, color); body += `<g class="f" style="animation-delay:1.5s">${c.svg}</g>`; cx += c.w + 8; });
-  body += T(W - 28, H - 22, `fig. 01 — bloom nebula, ${sky.glyphs.toLocaleString('en')} characters`, { size: 10, fill: C.dim, anchor: 'end', cls: 'f', delay: 1.8 });
+  body += T(W - 28, H - 22, `fig. 01 — portrait in light, ${sky.glyphs.toLocaleString('en')} characters`, { size: 10, fill: C.dim, anchor: 'end', cls: 'f', delay: 1.8 });
   return doc(W, H, body, sky.css);
 }
 
@@ -279,6 +280,15 @@ ${t(18, 27, `${span(`✦ ${String(i + 1).padStart(2, '0')}  `, accent)}${span(`$
 <clipPath id="ap"><rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="10"/></clipPath>
 <g clip-path="url(#ap)">${sky.svg}</g>
 ${T(px + pw - 10, py + ph - 9, `fig. — ${p.fig}`, { size: 9, fill: C.dim, anchor: 'end' })}`;
+  if (p.logo) {
+    // The product's own logo sits on a light plate centred over the art.
+    const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), p.logo)).toString('base64');
+    // Source is 272×110; the last 14px hold a stray cursor bar from the screenshot, so show only 258px.
+    const lw = 220; const lh = Math.round(lw * 110 / 258); const lx = px + (pw - lw) / 2; const ly = py + (ph - lh) / 2;
+    body += `<g class="f" style="animation-delay:.6s"><rect x="${lx - 6}" y="${ly - 6}" width="${lw + 12}" height="${lh + 12}" rx="14" fill="#fdf8f0" filter="url(#glow)"/>
+<clipPath id="lg"><rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="10"/></clipPath>
+<g clip-path="url(#lg)"><svg x="${lx}" y="${ly}" width="${lw}" height="${lh}" viewBox="0 0 258 110"><image href="data:image/png;base64,${src}" width="272" height="110"/></svg></g></g>`;
+  }
 
   body += serif(18, 262, p.name, 27, C.text);
   let cx = W - 18;

@@ -14,7 +14,7 @@
 </p>
 <p align="center">
   <img src="assets/card-itms.svg" width="49%" alt="ITMS, Integrated Training Management System. Private client work. Courses, enrolment, attendance, certificates and reporting. Laravel 12." />
-  <img src="assets/card-gredku.svg" width="49%" alt="GredKu. Private client work. GPA/CGPA calculation and projection for Malaysian public-university students. Laravel, Flutter." />
+  <a href="https://gredku.com/"><img src="assets/card-gredku.svg" width="49%" alt="GredKu. Private client work, live at gredku.com. GPA/CGPA calculation and projection for Malaysian public-university students. Laravel, Flutter." /></a>
 </p>
 <p align="center">
   <img src="assets/card-hrms.svg" width="49%" alt="HRMS. Private client work. HR system for staff records and HR workflows. Laravel." />

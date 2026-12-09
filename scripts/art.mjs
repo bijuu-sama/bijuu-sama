@@ -263,3 +263,34 @@ export function raster(scene, cols, rows, cellW, cellH, ss = 2) {
   }
   return out;
 }
+
+// ── photo ──────────────────────────────────────────────────────────────────
+// Reads a binary PPM (P6) into { w, h, px } with channels in 0..1.
+export function readPPM(buf) {
+  const head = buf.toString('latin1', 0, 64).match(/^P6\s+(\d+)\s+(\d+)\s+(\d+)\s/);
+  if (!head) throw new Error('portrait must be a binary PPM (P6)');
+  const [hdr, w, h, max] = head; const off = hdr.length;
+  const px = new Float32Array(w * h * 3);
+  for (let i = 0; i < px.length; i++) px[i] = buf[off + i] / max;
+  return { w: +w, h: +h, px };
+}
+
+// A photo as a scene: the square image fills the full height centred at cx.
+// `floor` crushes the backdrop to black so only the lit parts become glyphs,
+// and the edges fade out so the picture melts into the card.
+export function photo(img, { cx = 1, floor = 0.2, gamma = 1.25, fade = 0.18 } = {}) {
+  const at = (x, y, ch) => img.px[(y * img.w + x) * 3 + ch];
+  return (x, y) => {
+    const u = (x - cx + 1) / 2; const v = (y + 1) / 2;
+    if (u < 0 || u > 1 || v < 0 || v > 1) return [0, 0, 0];
+    const fx = u * (img.w - 1); const fy = v * (img.h - 1);
+    const x0 = Math.floor(fx); const y0 = Math.floor(fy);
+    const x1 = Math.min(x0 + 1, img.w - 1); const y1 = Math.min(y0 + 1, img.h - 1);
+    const tx = fx - x0; const ty = fy - y0;
+    const edge = smooth(0, fade, u) * smooth(0, fade, 1 - u) * smooth(0, fade * 0.5, v) * smooth(0, fade * 0.5, 1 - v);
+    return [0, 1, 2].map((ch) => {
+      const c = (at(x0, y0, ch) * (1 - tx) + at(x1, y0, ch) * tx) * (1 - ty) + (at(x0, y1, ch) * (1 - tx) + at(x1, y1, ch) * tx) * ty;
+      return clamp((c - floor) / (1 - floor)) ** gamma * 1.15 * edge;
+    });
+  };
+}
