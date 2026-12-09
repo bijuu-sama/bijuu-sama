@@ -357,46 +357,6 @@ ${label(26, 36, 'TOP LANGUAGES')}`;
   return doc(W, H, body);
 }
 
-// ── telemetry: contribution graph in a terminal window ────────────────────
-const fmtDay = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-const days = weeks.flat().filter(Boolean);
-let longest = 0; let run = 0;
-for (const c of days) { run = c.n ? run + 1 : 0; longest = Math.max(longest, run); }
-let current = 0;
-for (let i = days.length - 1; i >= 0; i--) { if (days[i].n) current++; else if (i === days.length - 1) continue; else break; }
-const best = days.reduce((a, c) => (c.n > a.n ? c : a), days[0]);
-
-function activity() {
-  const W = 960; const H = 330; const cell = 13; const step = 16; const gx = 74; const gy = 92;
-  let body = `<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="14" fill="${C.bg}" stroke="${C.line}"/>
-<path d="M14.5 .5h${W - 29}a14 14 0 0 1 14 14v29.5h-${W - 1}v-29.5a14 14 0 0 1 14-14z" fill="${C.panel}"/><line x1="1" y1="44.5" x2="${W - 1}" y2="44.5" stroke="${C.line}"/>
-<circle cx="26" cy="22" r="6" fill="#ec6a5e"/><circle cx="46" cy="22" r="6" fill="#f4bf4f"/><circle cx="66" cy="22" r="6" fill="#61c554"/>
-${T(W / 2, 27, `${USER}@github: ~/contributions --graph`, { size: 13, fill: C.dim, anchor: 'middle' })}`;
-  let lastMonth = -1;
-  weeks.forEach((col, w) => {
-    const first = col.find(Boolean); if (!first) return; const m = first.day.getUTCMonth();
-    if (m !== lastMonth && w < 51) { body += T(gx + w * step, gy - 12, first.day.toLocaleString('en', { month: 'short', timeZone: 'UTC' }), { size: 11, fill: C.dim }); lastMonth = m; }
-  });
-  ['Mon', 'Wed', 'Fri'].forEach((d, i) => { body += T(22, gy + (1 + i * 2) * step + 10, d, { size: 11, fill: C.dim }); });
-  const shades = ['#141218', '#3d241d', '#74402c', C.ember, C.amber, C.gold];
-  const level = (n) => (n === 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : n <= 10 ? 4 : 5);
-  weeks.forEach((col, w) => col.forEach((c, d) => {
-    if (!c) return;
-    body += `<rect x="${gx + w * step}" y="${gy + d * step}" width="${cell}" height="${cell}" rx="3" fill="${shades[level(c.n)]}" class="u" style="animation-delay:${(0.1 + w * 0.012).toFixed(2)}s"><title>${c.n} commit${c.n === 1 ? '' : 's'} on ${fmtDay(c.day)}</title></rect>`;
-  }));
-  const ly = gy + 7 * step + 18; let lx = W - 70 - shades.length * step;
-  body += T(lx - 8, ly + 10, 'Less', { size: 11, fill: C.dim, anchor: 'end' });
-  shades.forEach((s) => { body += `<rect x="${lx}" y="${ly}" width="${cell}" height="${cell}" rx="3" fill="${s}"/>`; lx += step; });
-  body += T(lx + 4, ly + 10, 'More', { size: 11, fill: C.dim });
-  const fy = ly + 34;
-  body += `<line x1="1" y1="${fy - 6}" x2="${W - 1}" y2="${fy - 6}" stroke="${C.line}"/>`;
-  body += t(30, fy + 24, `${span(String(yearCommits), C.teal, ' font-weight="700"')}${span(' commits in the last year · private repos included', C.body)}`, { size: 14 });
-  body += t(30, fy + 50, `${span('current streak ', C.body)}${span(`${current} day${current === 1 ? '' : 's'}`, C.amber, ' font-weight="700"')}${span('  ·  longest ', C.body)}${span(`${longest} days`, C.amber, ' font-weight="700"')}`, { size: 14 });
-  body += T(W - 30, fy + 24, `${fmtDay(days[0].day)} → ${fmtDay(days[days.length - 1].day)}`, { size: 14, fill: C.body, anchor: 'end' });
-  body += t(W - 30, fy + 50, `${span('best day ', C.body)}${span(String(best.n), C.amber, ' font-weight="700"')}${span(` on ${fmtDay(best.day)}`, C.body)}`, { size: 14, anchor: 'end' });
-  return doc(W, H, body);
-}
-
 // ── telemetry: habits, from every commit's local time ─────────────────────
 const stamps = allRepos.flatMap((r) => meta[r].dates).map((iso) => new Date(iso));
 const local = (d, o) => d.toLocaleString('en-US', { timeZone: TZ, ...o });
@@ -459,7 +419,6 @@ write('div-coop.svg', divider('02', 'Co-op', 'team projects I contributed to', C
 write('coop.svg', coop());
 write('div-stats.svg', divider('03', 'Telemetry', `${totalCommits}+ commits · ${privateCount} private repos`, C.teal, 73));
 write('stats.svg', stats());
-write('activity.svg', activity());
 write('insights.svg', insights());
 write('end.svg', end());
-console.log({ totalCommits, yearCommits, privateCount, current, longest, best: `${best.n} ${dayKey(best.day)}`, afterSix, slots: slots.map((x) => `${x[0]} ${x[2]}%`), peakDay: byWeekday[0], peakMonth: byMonth[0], langs: langs.map((l) => `${l.name} ${l.pct.toFixed(1)}%`) });
+console.log({ totalCommits, yearCommits, privateCount, afterSix, slots: slots.map((x) => `${x[0]} ${x[2]}%`), peakDay: byWeekday[0], peakMonth: byMonth[0], langs: langs.map((l) => `${l.name} ${l.pct.toFixed(1)}%`) });

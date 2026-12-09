@@ -54,10 +54,6 @@ so the work is real even though the code is not public. **Ask me for a live demo
 </p>
 
 <p align="center">
-  <img src="assets/activity.svg" width="100%" alt="Commit graph for the last 12 months, private repos included, with current and longest streaks and best day." />
-</p>
-
-<p align="center">
   <img src="assets/insights.svg" width="100%" alt="Insights and habits: when I commit by time of day, peak weekday, peak month and core language." />
 </p>
 
