@@ -326,16 +326,13 @@ const ICONS = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url
 // Tools I actually ship with (simple-icons slug, label, brand colour).
 const SKILLS = [
   ['php', 'PHP', '#8c9ade'], ['laravel', 'Laravel', '#ff4b3f'], ['javascript', 'JavaScript', '#f7df1e'], ['typescript', 'TypeScript', '#4f8fe0'],
-  ['dart', 'Dart', '#2cb7f6'], ['flutter', 'Flutter', '#54c5f8'], ['react', 'React / React Native', '#61dafb'], ['nextdotjs', 'Next.js', C.text],
-  ['nodedotjs', 'Node.js', '#6cc24a'], ['express', 'Express', C.text], ['tailwindcss', 'Tailwind CSS', '#38bdf8'], ['vite', 'Vite', '#a78bfa'],
-  ['alpinedotjs', 'Alpine.js', '#77c1d2'], ['threedotjs', 'Three.js', C.text], ['gsap', 'GSAP', '#88ce02'], ['tanstack', 'TanStack Query', '#ff6b6b'],
-  ['expo', 'Expo', C.text], ['firebase', 'Firebase', '#ffca28'], ['mysql', 'MySQL', '#5d9fd3'], ['sqlite', 'SQLite', '#4aa3df'],
-  ['playwright', 'Playwright', '#45ba4b'], ['git', 'Git', '#f05032'], ['github', 'GitHub', C.text], ['claude', 'Claude Code', '#d97757'],
+  ['react', 'React', '#61dafb'], ['nextdotjs', 'Next.js', C.text], ['tailwindcss', 'Tailwind CSS', '#38bdf8'], ['nodedotjs', 'Node.js', '#6cc24a'],
+  ['mysql', 'MySQL', '#5d9fd3'], ['flutter', 'Flutter', '#54c5f8'], ['github', 'GitHub', C.text], ['claude', 'Claude Code', '#d97757'],
 ];
 const label = (x, y, s, anchor) => T(x, y, `[ ${s} ]`, { size: 11, fill: C.dim, ls: 3, anchor });
 
 function stats() {
-  const W = 960; const H = 190; const lw = 560;
+  const W = 960; const H = 176; const lw = 560;
   let body = `<rect x=".5" y=".5" width="${lw - 1}" height="${H - 1}" rx="14" fill="${C.bg}" stroke="${C.line}"/>
 <rect x="${lw + 16.5}" y=".5" width="${W - lw - 17}" height="${H - 1}" rx="14" fill="${C.bg}" stroke="${C.line}"/>
 ${label(26, 36, 'TOP LANGUAGES')}`;
@@ -349,13 +346,13 @@ ${label(26, 36, 'TOP LANGUAGES')}`;
   });
   body += T(lw - 26, H - 16, 'weighted by my commits · markup excluded', { size: 9.5, fill: C.faint, anchor: 'end' });
 
-  const rx = lw + 16; const rw = W - rx; const tile = 34; const gap = 8; const perRow = 8;
+  const rx = lw + 16; const rw = W - rx; const tile = 40; const gap = 10; const perRow = 6;
   body += label(rx + rw / 2, 36, 'TECHNOLOGIES & SKILLS', 'middle');
   const gx = rx + (rw - (perRow * tile + (perRow - 1) * gap)) / 2;
   SKILLS.forEach(([slug, name, color], i) => {
-    const x0 = gx + (i % perRow) * (tile + gap); const y0 = 54 + Math.floor(i / perRow) * (tile + gap);
+    const x0 = gx + (i % perRow) * (tile + gap); const y0 = 58 + Math.floor(i / perRow) * (tile + gap);
     body += `<g class="f" style="animation-delay:${(0.2 + i * 0.05).toFixed(2)}s"><title>${esc(name)}</title><rect x="${x0}" y="${y0}" width="${tile}" height="${tile}" rx="9" fill="${C.chip}" stroke="${color}" stroke-opacity=".35"/>
-<svg x="${x0 + 8}" y="${y0 + 8}" width="18" height="18" viewBox="0 0 24 24"><path d="${ICONS[slug]}" fill="${color}"/></svg></g>`;
+<svg x="${x0 + 9}" y="${y0 + 9}" width="22" height="22" viewBox="0 0 24 24"><path d="${ICONS[slug]}" fill="${color}"/></svg></g>`;
   });
   return doc(W, H, body);
 }

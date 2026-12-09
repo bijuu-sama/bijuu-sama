@@ -50,7 +50,7 @@ so the work is real even though the code is not public. **Ask me for a live demo
 </p>
 
 <p align="center">
-  <img src="assets/stats.svg" width="100%" alt="Top languages weighted by my commits, and the technologies I work with: PHP, Laravel, JavaScript, TypeScript, Dart, Flutter, React and React Native, Next.js, Node.js, Express, Tailwind CSS, Vite, Alpine.js, Three.js, GSAP, TanStack Query, Expo, Firebase, MySQL, SQLite, Playwright, Git, GitHub, Claude Code." />
+  <img src="assets/stats.svg" width="100%" alt="Top languages weighted by my commits, and the technologies I work with: PHP, Laravel, JavaScript, TypeScript, React, Next.js, Tailwind CSS, Node.js, MySQL, Flutter, GitHub, Claude Code." />
 </p>
 
 <p align="center">
